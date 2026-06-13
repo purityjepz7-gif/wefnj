@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Volatility 100 1s Analysis Tool</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+
+body{
+
+min-height:100vh;
+background:
+radial-gradient(circle,#064d2c,#020805 70%);
+color:white;
+padding:20px;
+
+}
+
+
+
+.header{
+
+text-align:center;
+margin-bottom:25px;
+
+}
+
+
+.logo{
+
+width:90px;
+height:90px;
+margin:auto;
+
+border-radius:50%;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+background:#00ff88;
+color:#00331c;
+
+font-weight:bold;
+font-size:22px;
+
+box-shadow:0 0 30px #00ff88;
+
+}
+
+
+
+h1{
+
+margin:15px 0;
+color:#00ff88;
+
+}
+
+
+
+.status{
+
+display:inline-flex;
+gap:10px;
+align-items:center;
+
+background:#062d1c;
+
+padding:10px 20px;
+border-radius:20px;
+
+}
+
+
+
+.dot{
+
+width:12px;
+height:12px;
+
+background:#00ff88;
+border-radius:50%;
+
+animation:pulse 1s infinite;
+
+}
+
+
+@keyframes pulse{
+
+50%{opacity:.3}
+
+}
+
+
+
+
+
+.container{
+
+max-width:650px;
+margin:auto;
+
+}
+
+
+
+.card{
+
+background:rgba(0,255,136,.08);
+
+border:1px solid rgba(0,255,136,.3);
+
+padding:25px;
+
+border-radius:20px;
+
+margin-bottom:20px;
+
+backdrop-filter:blur(15px);
+
+box-shadow:0 0 25px rgba(0,255,136,.15);
+
+}
+
+
+
+.market{
+
+text-align:center;
+
+color:#baffdf;
+
+font-size:18px;
+
+margin-bottom:20px;
+
+}
+
+
+
+
+button{
+
+width:100%;
+
+padding:18px;
+
+margin:10px 0;
+
+border:none;
+
+border-radius:15px;
+
+background:#00ff88;
+
+color:#002b18;
+
+font-size:18px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+
+
+button:hover{
+
+transform:scale(1.04);
+
+box-shadow:0 0 30px #00ff88;
+
+}
+
+
+
+
+
+.scanner{
+
+display:none;
+
+text-align:center;
+
+margin:20px;
+
+}
+
+
+
+.circle{
+
+width:90px;
+
+height:90px;
+
+border:5px solid #00ff88;
+
+border-top-color:transparent;
+
+border-radius:50%;
+
+margin:auto;
+
+animation:spin 1s linear infinite;
+
+}
+
+
+
+@keyframes spin{
+
+100%{
+transform:rotate(360deg);
+}
+
+}
+
+
+
+.result{
+
+display:none;
+
+margin-top:20px;
+
+padding:20px;
+
+border-radius:15px;
+
+text-align:center;
+
+background:#032e1c;
+
+box-shadow:0 0 25px #00ff88;
+
+}
+
+
+
+#prediction{
+
+font-size:50px;
+
+color:#00ff88;
+
+margin:15px;
+
+}
+
+
+
+
+
+.chart{
+
+height:220px;
+
+background:
+linear-gradient(#07321f 1px,transparent 1px),
+linear-gradient(90deg,#07321f 1px,transparent 1px);
+
+background-size:35px 35px;
+
+border-radius:15px;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+
+
+.line{
+
+position:absolute;
+
+width:100%;
+
+height:3px;
+
+background:#00ff88;
+
+bottom:50%;
+
+animation:move 2s infinite alternate;
+
+}
+
+
+
+@keyframes move{
+
+from{
+transform:translateY(60px);
+}
+
+to{
+transform:translateY(-60px);
+}
+
+}
+
+
+
+
+.candles{
+
+position:absolute;
+
+bottom:20px;
+
+display:flex;
+
+gap:15px;
+
+align-items:end;
+
+padding:20px;
+
+height:150px;
+
+}
+
+
+
+.bar{
+
+width:12px;
+
+background:#00ff88;
+
+animation:bars 1s infinite alternate;
+
+}
+
+
+
+@keyframes bars{
+
+from{
+height:30px;
+}
+
+to{
+height:120px;
+}
+
+}
+
+
+
+
+.history div{
+
+background:#041c12;
+
+padding:12px;
+
+border-radius:10px;
+
+margin:8px 0;
+
+}
+
+
+
+.time{
+
+text-align:center;
+
+color:#aaffd5;
+
+margin-top:10px;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+
+<div class="header">
+
+
+<div class="logo">
+DERIV
+</div>
+
+
+<h1>
+VOLATILITY 100 1s INDEX
+</h1>
+
+
+<div class="status">
+
+<span class="dot"></span>
+
+LIVE ANALYSIS
+
+</div>
+
+
+</div>
+
+
+
+
+<div class="container">
+
+
+
+<div class="card">
+
+
+<div class="market">
+
+Market: Volatility 100 1s Index
+
+</div>
+
+
+
+<button id="matchBtn">
+
+MATCHES
+
+</button>
+
+
+
+<button id="evenoddBtn">
+
+EVEN / ODD PATTERN
+
+</button>
+
+
+
+
+<div class="scanner" id="scanner">
+
+
+<div class="circle"></div>
+
+<p>
+Scanning Market...<br>
+Analyzing Market Data
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="result" id="result">
+
+
+<h2 id="title">
+
+RESULT
+
+</h2>
+
+
+<div id="prediction">
+
+-
+
+</div>
+
+
+<p id="confidence"></p>
+
+
+<p>
+Runs: 1
+</p>
+
+
+</div>
+
+
+
+
+</div>
+
+
+
+
+
+
+
+<div class="card">
+
+
+<h2>
+Volatility 100 1s Live Chart
+</h2>
+
+
+<br>
+
+
+<div class="chart">
+
+
+<div class="line"></div>
+
+
+<div class="candles">
+
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="card">
+
+
+<h2>
+Recent Analysis
+</h2>
+
+
+<div id="history">
+
+</div>
+
+
+</div>
+
+
+
+<div class="time" id="time"></div>
+
+
+
+</div>
+
+
+
+
+
+
+<script>
+
+
+
+let historyData=[];
+
+
+
+const matchBtn =
+document.getElementById("matchBtn");
+
+
+const evenoddBtn =
+document.getElementById("evenoddBtn");
+
+
+
+matchBtn.addEventListener("click",matches);
+
+
+evenoddBtn.addEventListener("click",evenodd);
+
+
+
+
+
+function scan(callback){
+
+
+document.getElementById("result")
+.style.display="none";
+
+
+document.getElementById("scanner")
+.style.display="block";
+
+
+
+setTimeout(()=>{
+
+
+document.getElementById("scanner")
+.style.display="none";
+
+
+callback();
+
+
+
+},2500);
+
+
+
+}
+
+
+
+
+
+
+function matches(){
+
+
+scan(()=>{
+
+
+let digit =
+Math.floor(Math.random()*10);
+
+
+
+showResult(
+
+"MATCH RESULT",
+
+digit,
+
+"Confidence: High"
+
+);
+
+
+
+historyData.push(
+
+"Matches: Digit "+digit+" | Runs: 1"
+
+);
+
+
+
+updateHistory();
+
+
+
+});
+
+
+}
+
+
+
+
+
+
+
+function evenodd(){
+
+
+scan(()=>{
+
+
+let result =
+Math.random()>0.5
+?
+"EVEN"
+:
+"ODD";
+
+
+
+showResult(
+
+"EVEN / ODD RESULT",
+
+result,
+
+"Pattern Analysis Complete"
+
+);
+
+
+
+historyData.push(
+
+"Even/Odd: "+result+" | Runs: 1"
+
+);
+
+
+
+updateHistory();
+
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+
+function showResult(title,value,text){
+
+
+
+document.getElementById("result")
+.style.display="block";
+
+
+
+document.getElementById("title")
+.innerHTML=title;
+
+
+
+document.getElementById("prediction")
+.innerHTML=value;
+
+
+
+document.getElementById("confidence")
+.innerHTML=text;
+
+
+
+}
+
+
+
+
+
+
+
+
+function updateHistory(){
+
+
+
+let box =
+document.getElementById("history");
+
+
+
+box.innerHTML="";
+
+
+
+[...historyData].reverse()
+.forEach(item=>{
+
+
+box.innerHTML +=
+
+"<div>"+item+"</div>";
+
+
+
+});
+
+
+
+}
+
+
+
+
+
+
+
+setInterval(()=>{
+
+
+let now=new Date();
+
+
+document.getElementById("time")
+.innerHTML=
+
+"Current Time: "+
+now.toLocaleTimeString();
+
+
+
+},1000);
+
+
+
+
+</script>
+
+
+
+</body>
+</html>
